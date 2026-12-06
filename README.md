@@ -6,6 +6,8 @@ Built in 24 hours at **MindShift 3.0** (GDSC ENET'Com, 5–6 Dec 2026), a hackat
 
 **Live demo:** https://planet-knowledge-internal-thu.trycloudflare.com (served from our laptop during the event: it works only while the demo machine is running)
 
+**Demo video:** [docs/demo.mp4](docs/demo.mp4) ([direct download](https://github.com/azizkchaou/MINDSHIFT3.0/raw/main/docs/demo.mp4))
+
 ## The problem
 People use one big model, at maximum reasoning, for everything. In the provided dataset (latest snapshot, 2026-11-18):
 - energy per request varies **~250×** between models (0.11 Wh → 27.9 Wh);
@@ -96,7 +98,8 @@ Demo chat history for AI Wrapped: `python scripts/make_demo_conversations.py` �
 
 ## Demo
 - Live app: https://planet-knowledge-internal-thu.trycloudflare.com
-<!-- Link to the recorded demo video. -->
+- Recorded demo video: [docs/demo.mp4](docs/demo.mp4) ([direct download](https://github.com/azizkchaou/MINDSHIFT3.0/raw/main/docs/demo.mp4))
+- No chat export? On the AI Wrapped page, click **Try it with demo data** (100 synthetic conversations).
 
 ## Team
 **Solo Leveling**
