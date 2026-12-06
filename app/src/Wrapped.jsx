@@ -14,6 +14,7 @@ const PROFILES = {
   'The Novelist': 'Your answers run long, often longer than the task needed.',
   'The Sober User': 'You already use AI lightly. Keep it that way.',
 }
+const DEMO_FILE = '/demo/conversations.json'
 const CARD_MS = 7000 // how long a card stays before the story moves on
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -27,7 +28,7 @@ export default function Wrapped({ onBack, onHome }) {
   const [started, setStarted] = useState(0)
 
   const callId = useRef(0) // a cancelled call is ignored when it answers
-  const read = async (withConsent) => {
+  const read = async (withConsent, source = file) => {
     const id = ++callId.current
     setConsent(withConsent)
     setEvents([])
@@ -36,12 +37,25 @@ export default function Wrapped({ onBack, onHome }) {
     setStarted(Date.now())
     setStage('live')
     try {
-      const r = await wrapped(file, withConsent, (e) => { if (id === callId.current) setEvents((xs) => [...xs, e]) })
+      const r = await wrapped(source, withConsent, (e) => { if (id === callId.current) setEvents((xs) => [...xs, e]) })
       if (id === callId.current) setData(r)
     } catch (err) {
       if (id !== callId.current) return
       setError(err.message)
       setStage('upload')
+    }
+  }
+  // No export at hand (e.g. the jury): run the bundled demo history, 100 synthetic conversations.
+  const tryDemo = async () => {
+    setError(null)
+    try {
+      const res = await fetch(DEMO_FILE)
+      if (!res.ok) throw new Error()
+      const demo = new File([await res.blob()], 'conversations.json (demo)', { type: 'application/json' })
+      setFile(demo)
+      read(consent, demo)
+    } catch {
+      setError('Couldn’t load the demo file. Build it with python scripts/make_demo_conversations.py --public')
     }
   }
   const cancel = () => {
@@ -81,7 +95,13 @@ export default function Wrapped({ onBack, onHome }) {
               Without this you still get your footprint, but not what you could have saved.
             </span>
           </label>
-          <button className="primary" disabled={!file}>Show my Wrapped</button>
+          <div className="wrapped-actions">
+            <button className="primary" disabled={!file}>Show my Wrapped</button>
+            <button type="button" className="ghost" onClick={tryDemo}>No export? Try it with demo data</button>
+          </div>
+          <small className="demo-note">
+            Demo data: 100 synthetic conversations (<a href={DEMO_FILE} download="conversations.json">download the file</a>).
+          </small>
           {error && <p className="error" role="alert">{error}</p>}
         </form>
       </main>

@@ -247,6 +247,9 @@
 .wrapped-lede { margin: 1rem 0 1.4rem; max-width: 34rem; color: var(--ink-soft); }
 .wrapped code { font-size: 0.9em; padding: 0 0.25rem; border-radius: 4px; background: rgb(255 255 255 / 0.6); }
 .wrapped-upload { display: grid; gap: 1rem; }
+.wrapped-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+.wrapped-actions .primary { margin-top: 0; }
+.demo-note { color: var(--ink-soft); font-size: var(--step--1); }
 .drop { position: relative; display: grid; gap: 0.2rem; max-width: 34rem; padding: 1.3rem 1.4rem; border: 2px dashed var(--ink-soft); border-radius: 18px; background: var(--paper); backdrop-filter: blur(8px); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
 .drop:hover, .drop:focus-within { border-color: var(--moss); }
 .drop.has-file { border-style: solid; border-color: var(--moss); }

@@ -5,6 +5,11 @@
 Reads   exports/conversations.json          (the real export, left untouched)
 Writes  exports/demo/conversations.json     (real + synthetic, same Claude export format)
 
+    python scripts/make_demo_conversations.py --public
+
+Writes  app/public/demo/conversations.json  (synthetic only, no real data or account id), the file
+the app's "Try it with demo data" button loads, so anyone can try AI Wrapped without an export.
+
 Synthetic conversations carry "synthetic": true, and their assistant messages carry a
 "model" field (real Claude exports don't record the model). Fixed seed: same output every run.
 """
@@ -12,6 +17,7 @@ from __future__ import annotations
 
 import json
 import random
+import sys
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -19,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REAL = ROOT / "exports" / "conversations.json"
 OUT = ROOT / "exports" / "demo" / "conversations.json"
+PUBLIC_OUT = ROOT / "app" / "public" / "demo" / "conversations.json"
 
 N_CONVERSATIONS = 100
 START, END = datetime(2026, 8, 20), datetime(2026, 11, 18)  # inside the dataset's range
@@ -95,16 +102,17 @@ def make_conversation(rng: random.Random, account: dict) -> dict:
             "account": account, "chat_messages": messages, "synthetic": True}
 
 
-def main() -> None:
-    real = json.loads(REAL.read_text(encoding="utf-8")) if REAL.exists() else []
+def main(public: bool = False) -> None:
+    real = [] if public else (json.loads(REAL.read_text(encoding="utf-8")) if REAL.exists() else [])
     account = real[0]["account"] if real else {"uuid": "demo-account"}
     rng = random.Random(42)
     synthetic = [make_conversation(rng, account) for _ in range(N_CONVERSATIONS)]
     merged = sorted(real + synthetic, key=lambda c: c["created_at"])
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(real)} real + {len(synthetic)} synthetic conversations -> {OUT.relative_to(ROOT)}")
+    out = PUBLIC_OUT if public else OUT
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(merged, ensure_ascii=False, indent=None if public else 1), encoding="utf-8")
+    print(f"{len(real)} real + {len(synthetic)} synthetic conversations -> {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
-    main()
+    main(public="--public" in sys.argv)
