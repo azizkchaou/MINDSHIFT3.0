@@ -4,7 +4,7 @@
 
 Built in 24 hours at **MindShift 3.0** (GDSC ENET'Com, 5â€“6 Dec 2026), a hackathon on AI and environmental sustainability, by team **Solo Leveling**.
 
-**Live demo:** https://planet-knowledge-internal-thu.trycloudflare.com (served from our laptop during the event: it works only while the demo machine is running)
+**Live demo:** https://wheels-new-casio-negotiations.trycloudflare.com (served from our laptop during the event: it works only while the demo machine is running)
 
 **Demo video:** [docs/demo.mp4](docs/demo.mp4) ([direct download](https://github.com/azizkchaou/MINDSHIFT3.0/raw/main/docs/demo.mp4))
 
@@ -97,7 +97,7 @@ Demo chat history for AI Wrapped: `python scripts/make_demo_conversations.py` â†
 - AI assistants used during development: Claude Code, Codex, ChatGPT.
 
 ## Demo
-- Live app: https://planet-knowledge-internal-thu.trycloudflare.com
+- Live app: https://wheels-new-casio-negotiations.trycloudflare.com
 - Recorded demo video: [docs/demo.mp4](docs/demo.mp4) ([direct download](https://github.com/azizkchaou/MINDSHIFT3.0/raw/main/docs/demo.mp4))
 - No chat export? On the AI Wrapped page, click **Try it with demo data** (100 synthetic conversations).
 
