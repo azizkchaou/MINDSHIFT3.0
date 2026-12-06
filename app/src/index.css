@@ -1,0 +1,40 @@
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+
+:root {
+  /* Palette: a morning landscape. Warm colour only means CO2 (fallen leaves). */
+  --haze: #bcd9e3;        /* morning haze, top of the sky */
+  --first-light: #f3e3cc; /* horizon */
+  --ink: #1d3b36;         /* deep pine ink, all text */
+  --ink-soft: #4b6660;
+  --moss: #3f7a4a;        /* actions */
+  --moss-deep: #2c5a36;
+  --lake: #2f86a6;        /* water */
+  --lamp: #f2c14e;        /* energy */
+  --ember: #b5483a;       /* "below need" warnings */
+  --paper: rgb(255 255 255 / 0.72);
+  --paper-solid: #fbfaf6;
+
+  --font: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-4: clamp(2.2rem, 4.6vw, 4rem);
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper-solid);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; transition-delay: 0ms !important; }
+}

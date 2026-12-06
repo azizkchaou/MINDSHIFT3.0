@@ -1,0 +1,22 @@
+[
+ {"persona": "Developer", "request": "Fix a race condition in my Go server, then add a regression test",
+  "steps": [["code","medium","high","large"], ["code","short","standard","small"]]},
+ {"persona": "Developer", "request": "Write a SQL query for monthly revenue and explain it to my manager",
+  "steps": [["code","short","standard","small"], ["general","short","basic","small"]]},
+ {"persona": "Developer", "request": "Build a script that calls an API, retries on failure and logs errors",
+  "steps": [["agent_tools","medium","standard","small"], ["code","medium","standard","small"], ["instructions","short","basic","small"]]},
+ {"persona": "Teacher", "request": "Course on climate change from 3 research papers, with a quiz, for the exam",
+  "steps": [["long_documents","medium","high","large"], ["general","long","standard","small"], ["instructions","short","standard","small"]]},
+ {"persona": "Teacher", "request": "Grade 30 short essays against a rubric and write feedback",
+  "steps": [["instructions","short","standard","small"], ["general","short","basic","small"]]},
+ {"persona": "Teacher", "request": "Make 5 math exercises with step-by-step solutions",
+  "steps": [["math","medium","high","small"], ["instructions","short","basic","small"]]},
+ {"persona": "Student", "request": "Understand recursion before tomorrow's exam",
+  "steps": [["general","medium","standard","small"], ["code","short","basic","small"]]},
+ {"persona": "Student", "request": "Summarize a 40-page report and draft my presentation outline",
+  "steps": [["long_documents","medium","standard","large"], ["general","short","basic","small"]]},
+ {"persona": "Student", "request": "Solve my calculus homework and check my answers",
+  "steps": [["math","medium","standard","small"], ["math","short","basic","small"]]},
+ {"persona": "Startup CTO", "request": "Classify support tickets then draft replies",
+  "steps": [["instructions","short","basic","small"], ["general","medium","standard","small"]]}
+]

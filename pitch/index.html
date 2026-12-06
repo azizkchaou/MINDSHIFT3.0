@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenFlow pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE  an investor deck: one claim per slide, proof under it, calm and confident
+   IDEA   "the efficiency layer for AI": every chart shows the same gap between habit and smart
+   PICTURE a dotted globe whose points turn from coral (waste) to emerald (efficient); product mockups
+   COLOUR warm white, near-black ink, emerald as the only brand colour, coral for waste, blue for water
+   TYPE   Inter Tight display + Inter text; LAYOUT 16:9 stage, label top-left, claim, proof */
+:root{--bg:#fafaf8;--panel:#ffffff;--ink:#0b1310;--mut:#66716c;--line:#e6e9e7;--em:#059669;--em2:#10b981;--eml:#e7f6ef;--co:#e5533d;--col:#fdecea;--bl:#0284c7;--am:#d97706}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;padding:72px 96px 80px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .5s}
+.slide.on{opacity:1;pointer-events:auto}
+.slide>*{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.slide:not(.on)>*{transform:translateY(18px);opacity:0}
+.slide.on>*:nth-child(2){transition-delay:.06s}.slide.on>*:nth-child(3){transition-delay:.12s}.slide.on>*:nth-child(4){transition-delay:.18s}.slide.on>*:nth-child(5){transition-delay:.24s}
+h1,h2,.d{font-family:'Inter Tight',Inter,sans-serif;letter-spacing:-.035em;line-height:1.02;font-weight:600}
+h1{font-size:92px}
+h2{font-size:56px;max-width:1280px}
+.lab{font:600 17px Inter,sans-serif;color:var(--em);letter-spacing:.02em;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.lab:before{content:"";width:22px;height:2px;background:var(--em)}
+.sub{font-size:26px;color:var(--mut);margin-top:16px;max-width:1100px;line-height:1.35}
+.em{color:var(--em)}.co{color:var(--co)}.bl{color:var(--bl)}.mut{color:var(--mut)}
+.row{display:flex;gap:24px;align-items:center}
+.btn{font:600 18px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 18px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#c9d1cd}
+.btn.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex;background:#eef1ef;border-radius:12px;padding:4px;gap:4px}
+.seg .btn{border:none;background:transparent}
+.seg .btn.sel{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.src{position:absolute;left:96px;bottom:34px;font-size:15px;color:var(--mut)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px rgba(11,19,16,.04),0 12px 40px rgba(11,19,16,.05)}
+.num{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+/* chrome */
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--em);transition:width .4s;z-index:5}
+#brand{position:fixed;right:24px;top:18px;font:600 15px 'Inter Tight',sans-serif;color:var(--mut);z-index:5;display:flex;gap:8px;align-items:center}
+#brand i{width:10px;height:10px;border-radius:50%;background:var(--em)}
+#count{position:fixed;right:24px;bottom:16px;font:500 14px Inter,sans-serif;color:var(--mut);z-index:5;font-variant-numeric:tabular-nums}
+#nav{position:fixed;left:18px;bottom:12px;display:flex;gap:6px;z-index:5;opacity:.3;transition:.2s}
+#nav:hover{opacity:1}
+#nav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;cursor:pointer}
+#notes{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:920px;background:var(--ink);color:#e9efec;border-radius:12px;padding:14px 20px;font-size:16px;line-height:1.5;z-index:6;display:none}
+#notes b{color:#6ee7b7}
+#timer{position:fixed;left:50%;top:14px;transform:translateX(-50%);font:600 16px 'Inter Tight';color:var(--em);z-index:6;display:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+/* cover */
+.globe{position:absolute;cursor:grab}
+.globe:active{cursor:grabbing}
+.cover .meta{position:absolute;left:96px;bottom:72px;display:flex;gap:48px;font-size:18px;color:var(--mut)}
+.cover .meta b{display:block;color:var(--ink);font-weight:600;font-size:20px;margin-bottom:4px}
+.legend{position:absolute;right:120px;bottom:80px;display:flex;gap:22px;font-size:16px;color:var(--mut)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--c)}
+/* founder */
+.founder{display:grid;grid-template-columns:460px 1fr;gap:72px;flex:1;align-items:center}
+.mono{width:460px;height:560px;border-radius:24px;background:linear-gradient(160deg,#0b1310,#123a2c 70%,#059669);position:relative;overflow:hidden;color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between}
+.mono .ini{font:600 180px 'Inter Tight',sans-serif;letter-spacing:-.06em;line-height:1}
+.mono .tm{font-size:20px;opacity:.75}
+.mono .tm b{display:block;font:600 34px 'Inter Tight',sans-serif;opacity:1;margin-top:6px;letter-spacing:-.02em}
+.mono canvas{position:absolute;right:-120px;top:-120px;opacity:.5}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.fact{padding:26px}
+.fact .num{font-size:56px}
+.fact span{display:block;color:var(--mut);font-size:18px;margin-top:6px}
+.quote{font:500 34px 'Inter Tight',sans-serif;letter-spacing:-.02em;line-height:1.25;max-width:880px}
+/* race */
+.race{display:flex;flex-direction:column;gap:14px;margin-top:40px}
+.lane{display:grid;grid-template-columns:300px 1fr 130px;gap:22px;align-items:center;font-size:22px}
+.lane .t{height:40px;background:#eff2f0;border-radius:8px;overflow:hidden}
+.lane .t i{display:block;height:100%;width:0;border-radius:8px;background:var(--c);transition:width 1.6s cubic-bezier(.3,.7,.2,1)}
+.lane b{text-align:right;font:600 26px 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.callout{position:absolute;right:96px;top:72px;text-align:right}
+.callout .num{font-size:180px;line-height:.9;color:var(--co)}
+.callout span{font-size:20px;color:var(--mut)}
+/* knob */
+.dial{display:grid;grid-template-columns:520px 1fr;gap:70px;flex:1;align-items:center}
+.kw{position:relative;width:520px;height:520px}
+.knob{position:absolute;left:120px;top:120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ffffff,#eef1ef);border:1px solid var(--line);box-shadow:0 30px 60px rgba(11,19,16,.12),0 2px 0 #fff inset;cursor:grab;touch-action:none;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.knob:after{content:"";position:absolute;inset:34px;border-radius:50%;border:1px solid var(--line)}
+.knob i{position:absolute;left:50%;top:18px;width:6px;height:56px;margin-left:-3px;border-radius:3px;background:var(--em)}
+.arcsvg{position:absolute;inset:0}
+.tick{position:absolute;font:600 19px Inter,sans-serif;color:var(--mut);cursor:pointer;padding:6px 12px;border-radius:8px;transform:translate(-50%,-50%);white-space:nowrap;transition:.2s}
+.tick.sel{background:var(--ink);color:#fff}
+.gauge{display:flex;flex-direction:column;gap:34px}
+.gl{display:grid;grid-template-columns:160px 1fr 170px;gap:20px;align-items:center;font-size:21px;color:var(--mut)}
+.trk{height:14px;background:#eceeed;border-radius:7px;overflow:hidden}
+.trk i{display:block;height:100%;width:0;border-radius:7px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.gl b{font:600 44px 'Inter Tight',sans-serif;color:var(--ink);text-align:right;letter-spacing:-.03em}
+.delta{font:600 30px 'Inter Tight',sans-serif;min-height:40px;letter-spacing:-.02em}
+/* scatter */
+.fig{position:relative;flex:1;margin:18px 0 16px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dot{cursor:pointer}
+.axl{position:absolute;font-size:16px;color:var(--mut)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:17px;line-height:1.45;padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:2}
+/* scale */
+.scale{display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1;margin-top:28px}
+.big{font-size:150px;line-height:.92;color:var(--em)}
+.unit{font-size:26px;color:var(--mut);margin-top:10px}
+.eq{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.eqr{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;padding:22px 26px}
+.eqr svg{width:44px;height:44px}
+.eqr .num{font-size:46px}
+.eqr span{display:block;font-size:18px;color:var(--mut)}
+.runs{margin-top:44px}
+.runs label{display:flex;justify-content:space-between;font-size:18px;color:var(--mut);margin-bottom:12px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--em) var(--p,50%),#e3e7e5 var(--p,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--em);box-shadow:0 4px 12px rgba(5,150,105,.3)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--em)}
+/* product window */
+.win{flex:1;margin-top:26px;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.wbar{height:44px;background:#f3f5f4;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 18px}
+.wbar i{width:12px;height:12px;border-radius:50%;background:#dfe3e1}
+.wbar span{margin-left:14px;font-size:15px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 12px}
+.wbody{flex:1;display:grid;grid-template-columns:1fr 400px;min-height:0}
+.wl{padding:26px 30px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line)}
+.prompt{font-size:20px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--ink);background:#fbfcfb}
+.prompt b{color:var(--mut);font-weight:500;margin-right:10px}
+.node{display:grid;grid-template-columns:36px 1fr 250px;gap:16px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:#fff}
+.node .n{width:36px;height:36px;border-radius:10px;background:var(--eml);color:var(--em);display:grid;place-items:center;font-weight:600}
+.node b{display:block;font:600 21px 'Inter Tight',sans-serif;letter-spacing:-.01em}
+.node small{font-size:16px;color:var(--mut)}
+.tg{display:grid;grid-template-columns:1fr 1fr;background:#eef1ef;border-radius:10px;padding:3px;cursor:pointer;position:relative;font-size:15px;font-weight:600}
+.tg span{position:relative;z-index:1;text-align:center;padding:9px 4px;transition:.2s;color:var(--mut)}
+.tg .k{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:.3s cubic-bezier(.2,.8,.2,1)}
+.tg.on .k{left:50%}
+.tg span.a{color:var(--ink)}
+.tg.on span.a{color:var(--em)}
+.wr{padding:22px 26px;display:flex;flex-direction:column;gap:12px;background:#fcfdfc}
+.wr canvas{align-self:center}
+.mt{display:grid;grid-template-columns:70px 1fr 110px;gap:10px;align-items:center;font-size:16px;color:var(--mut)}
+.mt b{text-align:right;color:var(--ink);font:600 19px 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.mt .trk{height:8px}
+.save{font:600 26px 'Inter Tight',sans-serif;text-align:center;letter-spacing:-.02em;margin-top:4px}
+/* rule */
+.two{display:grid;grid-template-columns:1fr 520px;gap:56px;flex:1;margin-top:28px}
+.bars{display:flex;flex-direction:column;gap:9px}
+.brow{display:grid;grid-template-columns:290px 1fr 70px;gap:16px;align-items:center;font-size:19px;transition:opacity .5s}
+.brow .trk{height:30px;border-radius:6px}
+.brow .trk i{border-radius:6px;background:#9fb3ab}
+.brow>b{font:600 21px 'Inter Tight',sans-serif;text-align:right}
+.brow.out{opacity:.22}
+.brow.win .trk i{background:var(--em)}
+.brow.win>span{color:var(--em);font-weight:600}
+.pick{display:inline-block;background:var(--em);color:#fff;font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:2px;letter-spacing:.04em}
+.stack{display:flex;flex-direction:column;gap:12px}
+.layer{padding:20px 24px;border-radius:16px;border:1px solid var(--line);background:#fff}
+.layer b{font:600 22px 'Inter Tight',sans-serif;display:block}
+.layer span{font-size:17px;color:var(--mut)}
+.layer.ai{border-left:4px solid var(--am)}.layer.code{border-left:4px solid var(--em)}.layer.data{border-left:4px solid var(--bl)}
+.arrowd{text-align:center;color:var(--mut);font-size:20px;line-height:1}
+#ruleMsg{font:600 26px 'Inter Tight',sans-serif;margin-top:20px;min-height:36px;letter-spacing:-.02em}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.kpi{padding:22px 26px}
+.kpi .num{font-size:64px;line-height:1}
+.kpi span{display:block;font-size:17px;color:var(--mut);margin-top:6px}
+.chart{flex:1;position:relative;margin-top:22px}
+.crow{display:grid;grid-template-columns:330px 1fr 80px;gap:16px;align-items:center;font-size:17px;height:34px}
+.crow .ax{position:relative;height:22px}
+.crow .ax i{position:absolute;top:0;height:100%;border-radius:4px;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+.crow b{text-align:right;font:600 18px 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.zero{position:absolute;top:0;bottom:0;width:1px;background:#c9d1cd}
+/* wrapped phone */
+.wrap{display:grid;grid-template-columns:1fr 400px;gap:70px;flex:1;align-items:center}
+.phone{width:380px;height:720px;border-radius:52px;background:#0b1310;padding:14px;box-shadow:0 40px 80px rgba(11,19,16,.25);position:relative;justify-self:center}
+.screen{position:absolute;inset:14px;border-radius:40px;overflow:hidden;cursor:pointer}
+.story{position:absolute;inset:0;padding:64px 30px 36px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;opacity:0;transition:opacity .45s}
+.story.on{opacity:1}
+.story small{font-size:15px;opacity:.75;font-weight:600;letter-spacing:.02em}
+.story b{font:600 40px 'Inter Tight',sans-serif;letter-spacing:-.03em;line-height:1.05}
+.story p{font-size:18px;opacity:.85;line-height:1.4}
+.prog{position:absolute;left:24px;right:24px;top:28px;display:flex;gap:6px;z-index:2}
+.prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.prog i b{display:block;height:100%;width:0;background:#fff}
+.prog i.done b{width:100%}
+.prog i.run b{animation:fill 4s linear forwards}
+@keyframes fill{to{width:100%}}
+.feat{display:flex;flex-direction:column;gap:22px;margin-top:34px}
+.feat div{display:grid;grid-template-columns:44px 1fr;gap:18px;align-items:start;font-size:21px;color:var(--mut);line-height:1.4}
+.feat div b{color:var(--ink);font-weight:600}
+.feat svg{width:44px;height:44px}
+/* business */
+.biz{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.tier{padding:36px 34px;min-height:250px;display:flex;flex-direction:column;gap:16px;cursor:pointer;transition:.25s}
+.tier:hover,.tier.sel{border-color:var(--em);transform:translateY(-4px)}
+.tier small{font-size:15px;font-weight:600;color:var(--em);letter-spacing:.03em}
+.tier b{font:600 30px 'Inter Tight',sans-serif;letter-spacing:-.02em}
+.tier p{font-size:21px;color:var(--mut);line-height:1.4}
+.road{position:relative;margin-top:auto;margin-bottom:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.road:before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:linear-gradient(90deg,var(--em),#cfd8d4)}
+.ms{position:relative;padding-top:34px;font-size:19px;color:var(--mut);line-height:1.4}
+.ms:before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--c,#cfd8d4)}
+.ms b{display:block;color:var(--ink);font:600 22px 'Inter Tight',sans-serif;margin-bottom:4px}
+/* demo + close */
+.center{align-items:center;justify-content:center;text-align:center}
+.play{width:150px;height:150px;border-radius:50%;background:var(--ink);display:grid;place-items:center;margin-bottom:40px;animation:ring 2.4s ease-in-out infinite;cursor:pointer}
+.play i{width:0;height:0;border-left:44px solid #fff;border-top:28px solid transparent;border-bottom:28px solid transparent;margin-left:10px}
+@keyframes ring{50%{box-shadow:0 0 0 26px rgba(5,150,105,.12)}}
+.asks{display:flex;gap:16px;margin-top:40px;justify-content:center}
+.asks span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:12px 22px;font-size:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="brand"><i></i>GreenFlow</div>
+<div id="timer">0:00</div>
+<div id="view"><div id="stage">
+
+<!-- 1 cover -->
+<section class="slide cover" data-note="<b>0:15</b> Every time you ask an AI something, a data centre burns energy, emits carbon and drinks water. GreenFlow is the efficiency layer for AI.">
+  <canvas class="globe" id="g0" width="1240" height="1240" style="right:40px;top:110px;width:620px;height:620px" aria-label="Globe of AI requests: coral is waste, green is efficient"></canvas>
+  <div style="margin-top:150px;width:820px">
+    <div class="lab">MindShift 3.0 · AI &amp; sustainability</div>
+    <h1>The efficiency layer <span class="em">for AI.</span></h1>
+    <p class="sub">Same answers. A fraction of the energy, carbon and water.</p>
+  </div>
+  <div class="meta"><div><b>Aziz Kchaou</b>Founder</div><div><b>Solo Leveling</b>Team</div><div><b>GreenFlow</b>Product</div></div>
+  <div class="legend"><span style="--c:var(--co)">wasted capacity</span><span style="--c:var(--em)">right-sized AI</span><span>drag to spin</span></div>
+</section>
+
+<!-- 2 founder -->
+<section class="slide" data-note="<b>0:15</b> I’m Aziz Kchaou, team Solo Leveling. In 24 hours I built GreenFlow on the full dataset: 59,926 rows, 82 models.">
+  <div class="lab">The team</div>
+  <div class="founder">
+    <div class="mono"><canvas id="g1" width="760" height="760" style="width:380px;height:380px" aria-hidden="true"></canvas><div class="ini">AK</div><div class="tm">Team<b>Solo Leveling</b></div></div>
+    <div>
+      <h2 style="font-size:72px">Aziz Kchaou</h2>
+      <p class="sub" style="margin-top:8px">Founder · AI &amp; data builder</p>
+      <p class="quote" style="margin-top:40px">“AI doesn’t need to get bigger to get better. It needs to get <span class="em">used better</span>.”</p>
+      <div class="facts">
+        <div class="fact panel"><div class="num">24 h</div><span>from idea to product</span></div>
+        <div class="fact panel"><div class="num">59,926</div><span>rows of impact data</span></div>
+        <div class="fact panel"><div class="num">82</div><span>models benchmarked</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 problem: race -->
+<section class="slide" data-note="<b>0:25</b> Same request, same 1,000-token answer, six models. Run it: the cheapest uses 0.11 Wh, the most expensive 27.9. 250 times. Nobody sees this when they type.">
+  <div class="lab">The problem</div>
+  <h2>Every AI request has a<br><span class="co">hidden price tag.</span></h2>
+  <div class="callout"><div class="num" id="xN">250×</div><span>energy gap, same request</span></div>
+  <div class="row" style="margin-top:30px"><button class="btn sel" id="raceBtn">▶ Run the same request on 6 models</button></div>
+  <div class="race" id="race"></div>
+  <div class="src">Energy per request (Wh) · 1,000-token answer · provided dataset, snapshot 18 Nov 2026</div>
+</section>
+
+<!-- 4 hidden dial -->
+<section class="slide" data-note="<b>0:25</b> And there is a dial nobody touches: reasoning effort. Turn it. From medium to high, GPT-5 gains 3 points and doubles its energy.">
+  <div class="lab">The hidden dial</div>
+  <h2>The last 3 points of intelligence<br>cost <span class="co">2× the energy.</span></h2>
+  <div class="dial">
+    <div class="kw" id="kw"><svg class="arcsvg" viewBox="0 0 520 520" aria-hidden="true"><path d="M 65.1 372.5 A 225 225 0 1 1 454.9 372.5" fill="none" stroke="#e6e9e7" stroke-width="10" stroke-linecap="round"/><path id="arc" d="M 65.1 372.5 A 225 225 0 1 1 454.9 372.5" fill="none" stroke="#059669" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .45s"/></svg><div class="knob" id="knob"><i></i></div></div>
+    <div class="gauge">
+      <div class="gl"><span>Energy</span><div class="trk"><i id="mE" style="background:var(--co)"></i></div><b id="vE">–</b></div>
+      <div class="gl"><span>Intelligence</span><div class="trk"><i id="mQ" style="background:var(--em)"></i></div><b id="vQ">–</b></div>
+      <div class="delta" id="dMsg"></div>
+    </div>
+  </div>
+  <div class="src">GPT-5 at four reasoning levels · Artificial Analysis Intelligence Index · drag the knob or click a level</div>
+</section>
+
+<!-- 5 beaten -->
+<section class="slide" data-note="<b>0:20</b> Plot every model: intelligence against energy. 33 of 43 are beaten: another model is at least as smart and uses less energy. Click any red dot.">
+  <div class="lab">The market failure</div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <h2><span class="co">77%</span> of models are beaten by a<br>smarter, lighter one.</h2>
+    <div class="seg"><button class="btn sel" id="d0">All models</button><button class="btn" id="d1">Show who wins</button></div>
+  </div>
+  <div class="fig" id="sc"><svg id="scs" aria-label="Intelligence vs energy for 43 models"></svg><div id="tip"></div>
+    <div class="axl" style="right:0;bottom:-26px">energy per request → (log)</div><div class="axl" style="left:0;top:-4px">↑ intelligence</div></div>
+  <div class="src">33 of 43 models with an Intelligence Index · 1,000-token answers · snapshot 18 Nov 2026 · click a dot</div>
+</section>
+
+<!-- 6 scale -->
+<section class="slide" data-note="<b>0:25</b> Why it matters: AI runs at planetary scale. Take one teacher workflow. Slide to a billion runs: the gap between habit and GreenFlow powers tens of thousands of homes for a year.">
+  <div class="lab">Why now</div>
+  <h2>Small waste × billions of requests<br>= <span class="em">a city’s worth of energy.</span></h2>
+  <div class="scale">
+    <div>
+      <div class="num big" id="sBig">26.7</div>
+      <div class="unit" id="sUnit">GWh saved</div>
+      <div class="runs"><label><span>Workflow runs</span><b id="sRuns" style="color:var(--ink)">1 billion</b></label><input type="range" id="sR" min="0" max="5" step="1" value="3" aria-label="Number of runs"></div>
+      <p class="sub" style="font-size:19px;margin-top:22px">One teacher workflow: GPT-5 (high) everywhere, 61.4 Wh · GreenFlow, 34.7 Wh</p>
+    </div>
+    <div class="eq">
+      <div class="eqr panel"><svg viewBox="0 0 44 44"><path d="M6 22 22 8l16 14v16H6z" fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="26" width="8" height="12" fill="#059669"/></svg><div><div class="num" id="sH">24,400</div><span>homes powered for a year</span></div></div>
+      <div class="eqr panel"><svg viewBox="0 0 44 44"><path d="M6 28h32l-4-10H10zM10 28v6M34 28v6" fill="none" stroke="#66716c" stroke-width="3" stroke-linejoin="round"/><circle cx="13" cy="30" r="3" fill="#66716c"/><circle cx="31" cy="30" r="3" fill="#66716c"/></svg><div><div class="num" id="sC">2,060</div><span>cars off the road for a year (CO₂)</span></div></div>
+      <div class="eqr panel"><svg viewBox="0 0 44 44"><path d="M22 6C16 15 11 21 11 27a11 11 0 0 0 22 0c0-6-5-12-11-21z" fill="none" stroke="#0284c7" stroke-width="3"/></svg><div><div class="num" id="sW">47</div><span>Olympic pools of water</span></div></div>
+    </div>
+  </div>
+  <div class="src">Savings per run 26.7 Wh · 9.49 g CO₂ · 116.9 mL · equivalence factors taken from the dataset’s own columns</div>
+</section>
+
+<!-- 7 product -->
+<section class="slide" data-note="<b>0:35</b> GreenFlow: you type what you need. Agents split it into steps; for each step the engine picks the lightest model that still meets the quality bar. Flip the steps: real engine output.">
+  <div class="lab">The product</div>
+  <h2>Describe the work. <span class="em">GreenFlow picks the right model for each step.</span></h2>
+  <div class="win panel">
+    <div class="wbar"><i></i><i></i><i></i><span>greenflow · planner</span></div>
+    <div class="wbody">
+      <div class="wl" id="wl">
+        <div class="prompt"><b>Teacher</b>Course on climate change from 3 research papers, with a quiz, for the exam</div>
+      </div>
+      <div class="wr">
+        <canvas id="g2" width="400" height="400" style="width:200px;height:200px" aria-label="Globe for this plan"></canvas>
+        <div class="mt"><span>Energy</span><div class="trk"><i id="pE" style="background:var(--am)"></i></div><b id="vpE"></b></div>
+        <div class="mt"><span>CO₂</span><div class="trk"><i id="pC" style="background:#7c8b83"></i></div><b id="vpC"></b></div>
+        <div class="mt"><span>Water</span><div class="trk"><i id="pW" style="background:var(--bl)"></i></div><b id="vpW"></b></div>
+        <div class="save" id="pMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 rule + engine -->
+<section class="slide" data-note="<b>0:25</b> Our rule makes it defensible: quality is the constraint, footprint is the variable. Bar = best model minus 3 points; above it, the lightest wins. And AI never invents a number: agents understand, the engine calculates.">
+  <div class="lab">How it works</div>
+  <h2>Quality is the constraint. <span class="em">Footprint is the variable.</span></h2>
+  <div class="two">
+    <div>
+      <div class="row" style="justify-content:space-between"><span class="mut" style="font-size:19px">A coding step · LiveCodeBench · Wh per answer</span><button class="btn" id="ruleBtn">Apply the rule</button></div>
+      <div class="bars" id="bars" style="margin-top:18px"></div>
+      <div id="ruleMsg"></div>
+    </div>
+    <div class="stack">
+      <div class="layer ai"><b>Agents understand</b><span>Planner · Reviewer · Assistant · Analyst (Gemini) write labels and text only</span></div>
+      <div class="arrowd">↓</div>
+      <div class="layer code"><b>Engine calculates</b><span>Picks every model, prices every step. Deterministic, no LLM.</span></div>
+      <div class="arrowd">↓</div>
+      <div class="layer data"><b>59,926 rows of evidence</b><span>Energy, CO₂, water and 22 quality benchmarks per model</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 results -->
+<section class="slide" data-note="<b>0:30</b> Tested on 10 real requests from 4 personas. Zero steps below the quality bar. 44% less energy than the best single model, 66% less than GPT-5 high. Where it costs more, we show it.">
+  <div class="lab">Results</div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <h2>Same quality bar. <span class="em">Up to 82% less energy.</span></h2>
+    <div class="seg" id="seg"></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi panel"><div class="num em">0</div><span>steps below the quality bar</span></div>
+    <div class="kpi panel"><div class="num" id="kMean">−44%</div><span id="kLab">mean energy vs the best single model</span></div>
+    <div class="kpi panel"><div class="num co">0 / 22</div><span>steps where GPT-5 mini (cheaper) meets the bar</span></div>
+  </div>
+  <div class="chart" id="chart"></div>
+  <div class="src">10 requests · baselines run every step on one model with long answers · modelled estimates · scripts/results_table.py</div>
+</section>
+
+<!-- 10 wrapped -->
+<section class="slide" data-note="<b>0:20</b> Our second product: AI Wrapped. Upload your ChatGPT or Claude history. An agent investigates it and tells you your footprint, your habits, and what you could have saved. It is how people discover GreenFlow.">
+  <div class="lab">Growth loop</div>
+  <div class="wrap">
+    <div>
+      <h2>AI Wrapped: your year with AI, <span class="em">priced.</span></h2>
+      <div class="feat">
+        <div><svg viewBox="0 0 44 44"><rect x="6" y="10" width="32" height="26" rx="5" fill="none" stroke="#059669" stroke-width="3"/><path d="M14 22h16M14 28h10" stroke="#059669" stroke-width="3" stroke-linecap="round"/></svg><span><b>Upload your history.</b> ChatGPT or Claude export, with consent.</span></div>
+        <div><svg viewBox="0 0 44 44"><circle cx="20" cy="20" r="11" fill="none" stroke="#059669" stroke-width="3"/><path d="m28 28 9 9" stroke="#059669" stroke-width="3" stroke-linecap="round"/></svg><span><b>An agent investigates.</b> It reads your heaviest chats and finds your habits.</span></div>
+        <div><svg viewBox="0 0 44 44"><path d="M8 30 18 20l7 7 11-13" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Share the card.</b> Every share brings a new user to the planner.</span></div>
+      </div>
+    </div>
+    <div class="phone"><div class="screen" id="screen"><div class="prog" id="prog"></div></div></div>
+  </div>
+</section>
+
+<!-- 11 business -->
+<section class="slide" data-note="<b>0:20</b> Free for individuals, an API router for teams, footprint reports for companies who must report on AI. Next: a browser extension and the API router.">
+  <div class="lab">Business model &amp; roadmap</div>
+  <h2>From one prompt to <span class="em">every AI call in a company.</span></h2>
+  <div class="biz" id="biz">
+    <div class="tier panel"><small>INDIVIDUALS · FREE</small><b>Planner + Wrapped</b><p>Plan your work, see your footprint, share your year.</p></div>
+    <div class="tier panel"><small>TEAMS · USAGE-BASED</small><b>Model router API</b><p>One endpoint that routes each call to the lightest model above the bar.</p></div>
+    <div class="tier panel"><small>COMPANIES · SUBSCRIPTION</small><b>AI footprint reports</b><p>Energy, CO₂ and water of all AI use, ready for sustainability reporting.</p></div>
+  </div>
+  <div class="road">
+    <div class="ms" style="--c:var(--em)"><b>Today</b>Planner, Wrapped, engine on 82 models</div>
+    <div class="ms"><b>Next</b>Browser extension · router API</div>
+    <div class="ms"><b>Then</b>Live provider data · company dashboards</div>
+  </div>
+</section>
+
+<!-- 12 demo -->
+<section class="slide center" data-note="<b>2:00</b> Switch to the app: plan the teacher request, flip the world card, change one model, open Wrapped.">
+  <div class="play"><i></i></div>
+  <h2>Live demo</h2>
+  <p class="sub">Plan a request · compare with habit · AI Wrapped</p>
+</section>
+
+<!-- 13 close -->
+<section class="slide center" data-note="<b>0:10</b> We don’t need bigger AI. We need to use it smarter. GreenFlow. Thank you.">
+  <canvas class="globe" id="g3" width="1000" height="1000" style="left:50%;top:50%;width:500px;height:500px;transform:translate(-50%,-50%);opacity:.18" aria-hidden="true"></canvas>
+  <div class="lab" style="justify-content:center;position:relative">GreenFlow</div>
+  <h1 style="font-size:104px;position:relative">Use AI smarter,<br><span class="em">not bigger.</span></h1>
+  <div class="asks" style="position:relative"><span>Pilot users</span><span>Mentors</span><span>Cloud credits</span></div>
+  <p class="sub" style="font-size:19px;margin-top:30px;position:relative">Aziz Kchaou · Team Solo Leveling · github.com/Firasse123/MINDSHIFT3.0</p>
+</section>
+
+</div></div>
+<div id="nav"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+<div id="count"></div>
+<div id="notes"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+/* ---------- dotted globe: health 0 (waste) … 1 (efficient) ---------- */
+function makeGlobe(cv,opt){
+  const N=opt.n||900,pts=[],ctx=cv.getContext('2d');
+  for(let i=0;i<N;i++){const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),t=i*2.39996;pts.push([Math.cos(t)*r,y,Math.sin(t)*r,(Math.sin(i*12.9898)*43758.5453)%1])}
+  const g={health:opt.health??1,target:opt.health??1,rot:0,vel:.0025,drag:false,last:0};
+  const W=cv.width,R=W*.44;
+  g.draw=()=>{g.health+=(g.target-g.health)*.06;if(!g.drag)g.rot+=g.vel;
+    ctx.clearRect(0,0,W,W);
+    const cr=Math.cos(g.rot),sr=Math.sin(g.rot),tilt=.35,ct=Math.cos(tilt),st=Math.sin(tilt);
+    const grd=ctx.createRadialGradient(W*.4,W*.38,R*.1,W/2,W/2,R*1.05);grd.addColorStop(0,opt.dark?'rgba(255,255,255,.04)':'rgba(5,150,105,.05)');grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.arc(W/2,W/2,R*1.02,0,7);ctx.fill();
+    for(const [x,y,z,h] of pts){let X=x*cr-z*sr,Z=x*sr+z*cr,Y=y*ct-Z*st;Z=y*st+Z*ct;
+      if(Z<-.15)continue;const a=Math.max(.12,(Z+.15)/1.15);
+      const waste=Math.abs(h)>g.health*.92+.04;
+      ctx.globalAlpha=a*(opt.dark?.9:1);ctx.fillStyle=waste?'#e5533d':(opt.dark?'#6ee7b7':'#059669');
+      ctx.beginPath();ctx.arc(W/2+X*R,W/2-Y*R,(waste?4.6:3.6)*W/620*(.55+a*.6),0,7);ctx.fill()}
+    ctx.globalAlpha=1};
+  cv.addEventListener('pointerdown',e=>{g.drag=true;g.last=e.clientX;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!g.drag)return;const d=(e.clientX-g.last)*.008;g.rot+=d;g.vel=Math.max(-.03,Math.min(.03,d*.4))||g.vel;g.last=e.clientX});
+  cv.addEventListener('pointerup',()=>{g.drag=false;if(Math.abs(g.vel)<.0025)g.vel=.0025});
+  return g;
+}
+const G=[makeGlobe($('g0'),{health:.25,n:1100}),makeGlobe($('g1'),{health:1,dark:1,n:600}),makeGlobe($('g2'),{health:0,n:700}),makeGlobe($('g3'),{health:1,n:900})];
+const globeOf={0:[0],1:[1],6:[2],12:[3]};
+(function loop(){(globeOf[cur]||[]).forEach(i=>G[i].draw());requestAnimationFrame(loop)})();
+
+/* ---------- race ---------- */
+const race=[['Llama 3.1 8B',0.11,'#059669'],['Gemini 2.5 Flash (Vertex)',1.61,'#10b981'],['GPT-5 mini (medium)',2.93,'#9fb3ab'],['Claude 4.5 Sonnet',6.28,'#9fb3ab'],['GPT-5 (high)',21.72,'#f08a78'],['o3-pro',27.9,'#e5533d']];
+$('race').innerHTML=race.map(([n,e,c],i)=>`<div class="lane"><span>${n}</span><div class="t"><i style="--c:${c}"></i></div><b id="rv${i}">–</b></div>`).join('');
+let raceT=[];
+function runRace(){raceT.forEach(clearTimeout);raceT=[];
+  const ls=[...document.querySelectorAll('.lane')];
+  ls.forEach((l,i)=>{l.querySelector('i').style.width='0';$('rv'+i).textContent='–'});
+  raceT.push(setTimeout(()=>ls.forEach((l,i)=>{l.querySelector('i').style.width=(race[i][1]/27.9*100)+'%';
+    const t0=performance.now(),tick=t=>{const k=Math.min(1,(t-t0)/1600);$('rv'+i).textContent=(race[i][1]*(1-Math.pow(1-k,3))).toFixed(2);if(k<1&&cur===2)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),80))}
+$('raceBtn').onclick=runRace;
+
+/* ---------- knob ---------- */
+const lv=[['minimal',3.2,24],['low',5.0,39],['medium',11.2,42],['high',21.7,45]];
+const ang=[-120,-40,40,120];
+$('kw').insertAdjacentHTML('beforeend',lv.map((l,i)=>{const a=(ang[i]-90)*Math.PI/180;return`<div class="tick" data-i="${i}" style="left:${260+Math.cos(a)*258}px;top:${260+Math.sin(a)*258}px">${l[0]}</div>`}).join(''));
+let lvl=0;
+function setLevel(i){lvl=i;$('knob').style.transform=`rotate(${ang[i]}deg)`;
+  $('arc').setAttribute('stroke-dasharray',`${(ang[i]+135)/270*100} 100`);
+  document.querySelectorAll('.tick').forEach((t,j)=>t.classList.toggle('sel',j==i));
+  const e=lv[i][1],q=lv[i][2];
+  $('mE').style.width=(e/21.7*100)+'%';$('mQ').style.width=(q/45*100)+'%';
+  $('vE').textContent=e.toFixed(1)+' Wh';$('vQ').textContent=q;
+  $('dMsg').innerHTML=['GPT-5 at its lightest setting','vs minimal: <span class="em">+15 points</span> for <span class="co">×1.6 energy</span>','vs low: <span class="mut">+3 points</span> for <span class="co">×2.2 energy</span>','vs medium: <span class="mut">+3 points</span> for <span class="co">×1.9 energy</span>'][i];}
+$('kw').addEventListener('click',e=>{const t=e.target.closest('.tick');if(t)setLevel(+t.dataset.i)});
+const kn=$('knob');let kd=false;
+kn.addEventListener('pointerdown',e=>{kd=true;kn.setPointerCapture(e.pointerId)});
+kn.addEventListener('pointerup',()=>{kd=false});
+kn.addEventListener('pointermove',e=>{if(!kd)return;const r=$('kw').getBoundingClientRect();
+  let a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI+90;if(a>180)a-=360;
+  let b=0;ang.forEach((v,i)=>{if(Math.abs(v-a)<Math.abs(ang[b]-a))b=i});if(b!==lvl)setLevel(b)});
+
+/* ---------- scatter ---------- */
+const pts=[["Llama 3.1 8B",0.11,12],["Llama 4 Maverick",0.14,18],["Llama 4 Scout",0.17,14],["Llama 3.2 11B (Vision)",0.19,9],["Llama 3 8B",0.32,6],["Llama 3.2 1B",0.33,6],["GPT-4.1 nano",0.4,13],["GPT-5 nano (minimal)",0.45,14],["Llama 3.1 70B Latency Opt.",0.86,12],["Llama 3.3 70B",0.93,14],["GPT-5 mini (minimal)",1.16,21],["GPT-4o (Nov)",1.32,17],["GPT-4.1 mini",1.49,23],["Gemini 2.5 Flash (Vertex)",1.61,27],["GPT-4o (Aug)",1.64,19],["Gemini 2.5 Pro (AI Studio)",1.81,35],["GPT-4.1",2.01,26],["DeepSeek V3 (Azure)",2.09,22],["Gemini 2.5 Pro Vertex",2.2,35],["Llama 3.1 405B Latency Opt.",2.61,17],["Llama 3 70B",2.63,9],["Grok 3 mini Reasoning (high) Fast",2.78,32],["GPT-5 mini (medium)",2.93,39],["GPT-5 nano (medium)",2.94,26],["Grok 3 mini Reasoning (high)",2.97,32],["GPT-5 (minimal)",3.21,24],["o4-mini (high)",3.4,33],["o3",3.55,38],["o3-mini (high)",3.72,25],["Llama 3.1 70B Standard",3.77,12],["Claude 4.5 Haiku",4.52,37],["Kimi K2 Thinking",4.98,41],["GPT-5 (low)",5.01,39],["Mistral Medium 3",5.71,19],["GPT-5 nano (high)",5.93,27],["Claude 4 Sonnet",6.1,39],["Grok 3 Fast",6.25,25],["Claude 4.5 Sonnet",6.28,43],["DeepSeek R1 (Azure)",6.78,27],["o1",7.5,31],["GPT-5 mini (high)",10.6,41],["GPT-5 (medium)",11.22,42],["GPT-5 (high)",21.72,45]];
+pts.forEach(p=>{const by=pts.filter(o=>o[2]>=p[2]&&o[1]<p[1]).sort((a,b)=>a[1]-b[1])[0];p[3]=by?pts.indexOf(by):-1});
+let dom=false,pick=-1;
+function drawSc(){const s=$('scs'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const x=e=>(Math.log10(e)-Math.log10(.08))/(Math.log10(30)-Math.log10(.08))*(W-20)+10,y=q=>H-(q/48)*(H-20);
+  let g=`<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#d9dedb"/><line x1="0" x2="0" y1="0" y2="${H}" stroke="#d9dedb"/>`;
+  [10,20,30,40].forEach(q=>g+=`<line x1="0" x2="${W}" y1="${y(q)}" y2="${y(q)}" stroke="#eef0ef"/>`);
+  if(dom){const f=pts.filter(p=>p[3]<0).sort((a,b)=>a[1]-b[1]);g+=`<path d="${f.map((p,i)=>(i?'L':'M')+x(p[1])+' '+y(p[2])).join(' ')}" fill="none" stroke="#059669" stroke-width="2.5"/>`}
+  if(pick>=0&&pts[pick][3]>=0){const a=pts[pick],b=pts[a[3]];g+=`<line x1="${x(a[1])}" y1="${y(a[2])}" x2="${x(b[1])}" y2="${y(b[2])}" stroke="#0b1310" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${x(b[1])}" cy="${y(b[2])}" r="17" fill="none" stroke="#059669" stroke-width="2.5"/>`}
+  pts.forEach((p,i)=>{const bt=p[3]>=0,f=!dom?'#9aa6a1':bt?'#e5533d':'#059669';
+    g+=`<circle class="dot" data-i="${i}" cx="${x(p[1])}" cy="${y(p[2])}" r="${i===pick?11:8}" fill="${f}" fill-opacity="${dom&&bt?.75:1}" stroke="#fff" stroke-width="2"/>`});
+  s.innerHTML=g}
+function tip(i){const p=pts[i],t=$('tip'),d=$('scs').querySelector(`[data-i="${i}"]`);if(!d)return;const cx=+d.getAttribute('cx'),cy=+d.getAttribute('cy');
+  t.innerHTML=`<b>${p[0]}</b> · ${p[2]} pts · ${p[1]} Wh`+(dom?(p[3]>=0?`<br><span style="color:#fca5a5">beaten by</span> ${pts[p[3]][0]} · ${pts[p[3]][2]} pts · ${pts[p[3]][1]} Wh`:'<br><span style="color:#6ee7b7">on the efficient frontier</span>'):'');
+  t.style.left=Math.max(0,Math.min(cx+16,$('sc').clientWidth-560))+'px';t.style.top=(cy<140?cy+24:cy-80)+'px';t.style.opacity=1}
+function setDom(on){dom=on;$('d0').classList.toggle('sel',!on);$('d1').classList.toggle('sel',on)}
+$('d0').onclick=()=>{setDom(false);pick=-1;$('tip').style.opacity=0;drawSc()};
+$('d1').onclick=()=>{setDom(true);pick=-1;$('tip').style.opacity=0;drawSc()};
+$('scs').addEventListener('mousemove',e=>{const c=e.target.closest('.dot');if(c)tip(+c.dataset.i);else if(pick<0)$('tip').style.opacity=0;else tip(pick)});
+$('scs').addEventListener('click',e=>{const c=e.target.closest('.dot');if(!c)return;setDom(true);pick=+c.dataset.i;drawSc();tip(pick)});
+const ro=new ResizeObserver(drawSc);ro.observe($('sc'));
+
+/* ---------- scale (per-run savings × runs; factors from the dataset) ---------- */
+const RUNS=[1e6,1e7,1e8,1e9,1e10,1e11],RL=['1 million','10 million','100 million','1 billion','10 billion','100 billion'];
+const SAVE={wh:26.7,g:9.49,ml:116.9},HOME=1.0950,CAR=4.600,POOL=2500;
+function setScale(k){const r=RUNS[k],mwh=SAVE.wh*r/1e6,t=SAVE.g*r/1e6,kl=SAVE.ml*r/1e6;
+  $('sR').style.setProperty('--p',(k/5*100)+'%');$('sRuns').textContent=RL[k];
+  const [v,u]=mwh>=1e6?[mwh/1e6,'TWh saved']:mwh>=1e3?[mwh/1e3,'GWh saved']:[mwh,'MWh saved'];
+  $('sBig').textContent=fmt(v,v<10?1:0);$('sUnit').textContent=u;
+  $('sH').textContent=fmt(mwh/HOME);$('sC').textContent=fmt(t/CAR);$('sW').textContent=fmt(kl/POOL,kl/POOL<10?1:0)}
+$('sR').oninput=e=>setScale(+e.target.value);
+
+/* ---------- product (engine output for the teacher request) ---------- */
+const st=[['Read the 3 papers','long documents · high need','GPT-5 (medium)',[11.2,3.81,51.8],[21.7,7.39,100.3]],
+          ['Write the course','general · long answer','Claude 4.5 Sonnet',[9.8,2.94,51.7],[21.3,7.25,98.4]],
+          ['Make the quiz','instructions · short','GPT-5 mini (high)',[13.7,4.67,63.4],[18.4,6.27,85.1]]];
+let smart=[0,0,0];
+$('wl').insertAdjacentHTML('beforeend',st.map((s,i)=>`<div class="node"><div class="n">${i+1}</div><div><b>${s[0]}</b><small id="ns${i}"></small></div><div class="tg" data-i="${i}"><div class="k"></div><span>Habit</span><span>GreenFlow</span></div></div>`).join('')+'<div class="row" style="margin-top:6px"><button class="btn sel" id="allBtn">Optimise all steps</button><span class="mut" style="font-size:16px">Every pick within 3 points of the best model for that step</span></div>');
+const MX=[61.4,20.91,283.8];
+function drawPlan(){const tot=[0,0,0];
+  st.forEach((s,i)=>{const v=smart[i]?s[3]:s[4];v.forEach((x,k)=>tot[k]+=x);
+    const tg=document.querySelector(`.tg[data-i="${i}"]`);tg.classList.toggle('on',!!smart[i]);tg.querySelectorAll('span').forEach((x,j)=>x.classList.toggle('a',j===smart[i]));
+    $('ns'+i).textContent=s[1]+' · '+(smart[i]?s[2]:'GPT-5 (high)')+' · '+v[0].toFixed(1)+' Wh'});
+  [['pE','vpE',' Wh',1],['pC','vpC',' g',2],['pW','vpW',' mL',0]].forEach(([b,v,u,d],k)=>{$(b).style.width=(tot[k]/MX[k]*100)+'%';$(v).textContent=tot[k].toFixed(d)+u});
+  const sv=1-tot[0]/MX[0];G[2].target=sv/0.435;
+  $('pMsg').innerHTML=sv>0?`<span class="em">−${Math.round(sv*100)}% energy</span> · same bar`:'<span class="co">Habit: GPT-5 (high) everywhere</span>'}
+$('wl').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){const i=+t.dataset.i;smart[i]=smart[i]?0:1;drawPlan()}if(e.target.id==='allBtn'){smart=[1,1,1];drawPlan()}});
+
+/* ---------- rule ---------- */
+const lcb=[['o4-mini (high)',86,3.40],['GPT-5 (high)',85,21.72],['Kimi K2 Thinking',85,4.98],['GPT-5 mini (high)',84,10.60],['o3',81,3.55],['Gemini 2.5 Pro (AI Studio)',80,1.81],['GPT-5 nano (high)',79,5.93],['GPT-5 (low)',76,5.01]];
+let ruleOn=false;
+function drawRule(){$('bars').innerHTML=lcb.map(([n,q,e])=>{const ok=q>=83,w=ruleOn&&n==='o4-mini (high)';
+  return`<div class="brow ${ruleOn&&!ok?'out':''} ${w?'win':''}"><span>${n} · <b style="color:${ok?'#059669':'#66716c'}">${q}</b>${w?'<span class="pick">PICK</span>':''}</span><div class="trk"><i style="width:${e/21.72*100}%"></i></div><b>${e.toFixed(1)}</b></div>`}).join('');
+  $('ruleMsg').innerHTML=ruleOn?'Bar 86 − 3 = 83 → <span class="em">6× less energy than GPT-5 (high)</span>':'';
+  $('ruleBtn').classList.toggle('sel',ruleOn)}
+$('ruleBtn').onclick=()=>{ruleOn=!ruleOn;drawRule()};
+
+/* ---------- results (README table) ---------- */
+const reqs=[['Developer','Fix a race condition + test',0,22.7,81.7],['Developer','SQL query, explained',78,81,81],['Developer','API script with retries',-48.8,-18.1,65.4],['Teacher','Climate course + quiz',43.5,45.7,45.7],['Teacher','Grade 30 essays',52.7,59.1,59.1],['Teacher','5 math exercises',53.4,56.1,56.1],['Student','Understand recursion',73.4,74.9,74.9],['Student','Summarize a 40-page report',24.2,45.7,65],['Student','Calculus homework',0,20.9,76.8],['Startup','Support tickets → replies',50.2,53.1,53.1]];
+const bases=[['Model choice only',2,'−33%','mean energy vs the best single model, same answer lengths'],['+ Say Less',3,'−44%','mean energy vs the best single model'],['vs GPT-5 (high)',4,'−66%','mean energy vs GPT-5 (high) on every step']];
+$('seg').innerHTML=bases.map((b,i)=>`<button class="btn" data-i="${i}">${b[0]}</button>`).join('');
+let bSel=1;
+function drawChart(){const b=bases[bSel],lo=-60,hi=100,pc=v=>(v-lo)/(hi-lo)*100;
+  [...$('seg').children].forEach((x,j)=>x.classList.toggle('sel',j===bSel));
+  $('kMean').textContent=b[2];$('kLab').textContent=b[3];
+  $('chart').innerHTML=reqs.map(r=>{const v=r[b[1]],a=Math.min(pc(0),pc(v)),w=Math.abs(pc(v)-pc(0));
+    return`<div class="crow"><span><span class="mut">${r[0]} ·</span> ${r[1]}</span><div class="ax"><div class="zero" style="left:${pc(0)}%"></div><i style="left:${a}%;width:${w}%;background:${v<0?'#e5533d':'#059669'}"></i></div><b class="${v<0?'co':''}">${v>0?'−':v<0?'+':''}${Math.abs(v).toFixed(0)}%</b></div>`}).join('')}
+$('seg').onclick=e=>{const x=e.target.closest('button');if(x){bSel=+x.dataset.i;drawChart()}};
+
+/* ---------- wrapped stories ---------- */
+const stories=[['linear-gradient(160deg,#064e3b,#059669)','YOUR AI YEAR','Every chat you had, priced in energy, CO₂ and water.','<svg viewBox="0 0 300 120" width="300" height="120"><g fill="#6ee7b7">'+Array.from({length:24},(_,i)=>`<rect x="${i*12.5}" y="${120-(30+((i*37)%80))}" width="8" height="${30+((i*37)%80)}" rx="3" opacity=".85"/>`).join('')+'</g></svg>'],
+ ['linear-gradient(160deg,#7c2d12,#e5533d)','YOUR HEAVIEST CHAT','The one conversation that cost the most, and the lighter model that would have answered it.','<svg viewBox="0 0 300 120" width="300" height="120"><circle cx="90" cy="60" r="52" fill="#fecaca" opacity=".9"/><circle cx="220" cy="78" r="18" fill="#fff"/></svg>'],
+ ['linear-gradient(160deg,#0c4a6e,#0284c7)','YOUR HABIT','The Analyst agent reads your history and names the pattern behind your footprint.','<svg viewBox="0 0 300 120" width="300" height="120"><path d="M10 100 60 70l50 18 60-50 60 22 50-40" fill="none" stroke="#bae6fd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+ ['linear-gradient(160deg,#0b1310,#1f3d31)','NEXT TIME','One of your real prompts, rewritten to need less. Same answer, smaller bill.','<svg viewBox="0 0 300 120" width="300" height="120"><rect x="10" y="20" width="280" height="26" rx="8" fill="#fff" opacity=".25"/><rect x="10" y="64" width="150" height="26" rx="8" fill="#6ee7b7"/></svg>']];
+$('screen').insertAdjacentHTML('beforeend',stories.map(([bg,a,b,art])=>`<div class="story" style="background:${bg}"><small>${a}</small><div>${art}</div><div><b>${b.split('.')[0]}.</b><p style="margin-top:10px">${b.split('.').slice(1).join('.').trim()||'&nbsp;'}</p></div></div>`).join(''));
+$('prog').innerHTML=stories.map(()=>'<i><b></b></i>').join('');
+let sI=0,sT=null;
+function showStory(i){sI=(i+stories.length)%stories.length;clearTimeout(sT);
+  document.querySelectorAll('.story').forEach((s,j)=>s.classList.toggle('on',j===sI));
+  [...$('prog').children].forEach((p,j)=>{p.className=j<sI?'done':'';if(j===sI){void p.offsetWidth;p.className='run'}});
+  sT=setTimeout(()=>{if(cur===9)showStory(sI+1)},4000)}
+$('screen').onclick=e=>{const r=$('screen').getBoundingClientRect();showStory(sI+(e.clientX<r.left+r.width/3?-1:1))};
+
+/* ---------- business ---------- */
+$('biz').onclick=e=>{const t=e.target.closest('.tier');if(!t)return;[...$('biz').children].forEach(x=>x.classList.toggle('sel',x===t))};
+
+/* ---------- slide engine ---------- */
+const enter=[()=>{G[0].health=.25;G[0].target=.25;setTimeout(()=>{if(cur===0)G[0].target=1},1400)},()=>{},()=>runRace(),()=>setLevel(2),
+ ()=>{setDom(false);pick=-1;$('tip').style.opacity=0;requestAnimationFrame(drawSc)},()=>{$('sR').value=3;setScale(3)},
+ ()=>{smart=[0,0,0];G[2].health=0;drawPlan()},()=>{ruleOn=false;drawRule()},()=>{bSel=1;drawChart()},()=>showStory(0),()=>{},()=>{},()=>{}];
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('on',i===n));cur=n;enter[n]();
+  $('bar').style.width=((n+1)/slides.length*100)+'%';
+  $('count').textContent=(n+1)+' / '+slides.length;
+  $('brand').style.opacity=n===0||n===slides.length-1?0:1;
+  $('notes').innerHTML=slides[n].dataset.note||'';
+  try{history.replaceState(null,'','#slide-'+(n+1))}catch(e){}}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+let t0=0,tick=null;
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){const d=document.documentElement;const r=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}
+  else if(e.key==='n'||e.key==='N'){const n=$('notes');n.style.display=n.style.display==='block'?'none':'block'}
+  else if(e.key==='t'||e.key==='T'){const el=$('timer');if(tick){clearInterval(tick);tick=null;el.style.display='none'}else{t0=Date.now();el.style.display='block';tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.style.color=s>420?'#e5533d':'#059669'},500)}}});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+const m=/^#slide-(\d+)$/.exec(location.hash);go(m?+m[1]-1:0);
+}
+</script>
+</body>
+</html>

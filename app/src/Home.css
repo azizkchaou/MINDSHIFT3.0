@@ -1,0 +1,89 @@
+/* ---------- start page */
+.stage-home { overflow-y: auto; scroll-behavior: smooth; }
+.home { position: relative; z-index: 2; }
+.home-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 2rem; padding: 0.9rem max(1.5rem, calc((100vw - 72rem) / 2)); background: rgb(251 250 246 / 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgb(29 59 54 / 0.07); }
+.home-bar nav { display: flex; gap: 1.6rem; margin-left: auto; font-size: var(--step--1); font-weight: 600; }
+.home-bar nav a { color: var(--ink-soft); text-decoration: none; }
+.home-bar nav a:hover { color: var(--ink); }
+.primary.small { margin-top: 0; padding: 0.55rem 1.1rem; font-size: var(--step--1); }
+.home main { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+
+.hero { padding: 6vh 0 2.5rem; max-width: 52rem; animation: rise 0.6s cubic-bezier(.2,.7,.2,1); }
+.badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgb(63 122 74 / 0.1); color: var(--moss-deep); font-size: var(--step--1); font-weight: 650; }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--moss); box-shadow: 0 0 0 3px rgb(63 122 74 / 0.2); }
+.hero h1 { margin: 1.3rem 0 1.2rem; font-size: clamp(2.6rem, 6vw, 4.8rem); font-weight: 800; font-stretch: 78%; line-height: 0.96; letter-spacing: -0.03em; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--moss-deep), var(--lake)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { max-width: 38rem; font-size: var(--step-1); line-height: 1.4; color: var(--ink-soft); }
+
+/* The two features: big clickable cards. */
+.features { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; padding-bottom: 5rem; }
+.feature { position: relative; display: grid; align-content: start; gap: 0.55rem; padding: 0 1.6rem 1.6rem; border: 1.5px solid rgb(29 59 54 / 0.09); border-radius: 26px; background: #fff; text-align: left; cursor: pointer; overflow: hidden; box-shadow: 0 30px 60px -45px rgb(29 59 54 / 0.55); transition: transform 0.25s cubic-bezier(.2,.7,.2,1), box-shadow 0.25s, border-color 0.25s; animation: rise 0.6s cubic-bezier(.2,.7,.2,1) 0.1s backwards; }
+.feature-wrapped { animation-delay: 0.18s; }
+.feature:hover { transform: translateY(-4px); border-color: var(--moss); box-shadow: 0 40px 70px -40px rgb(29 59 54 / 0.6); }
+.feature-art { display: grid; place-items: center; height: 9rem; margin: 0 -1.6rem 0.7rem; border-bottom: 1px solid rgb(29 59 54 / 0.06); }
+.feature-plan .feature-art { background: radial-gradient(circle at 1px 1px, rgb(29 59 54 / 0.14) 1px, transparent 0) 0 0 / 16px 16px, linear-gradient(160deg, #f4f8f1, #e9f1ea); }
+.feature-wrapped .feature-art { background: linear-gradient(160deg, #fff6e2, #f6ead8); }
+.kicker { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.feature-title { font-size: var(--step-2); font-weight: 780; font-stretch: 85%; letter-spacing: -0.01em; line-height: 1.1; }
+.feature-text { color: var(--ink-soft); }
+.feature-proof { margin-top: 0.3rem; padding: 0.55rem 0.8rem; border-radius: 12px; background: #f4f2ec; font-size: var(--step--1); }
+.feature-proof b { color: var(--moss-deep); font-size: 1.15em; }
+.feature-proof small { color: var(--ink-soft); }
+.feature-go { margin-top: 0.5rem; font-weight: 700; color: var(--moss-deep); }
+.feature-go span { display: inline-block; transition: transform 0.25s; }
+.feature:hover .feature-go span { transform: translateX(5px); }
+
+/* Feature 1 art: three little step cards on a dashed line, each with a quality bar past its tick. */
+.mini-flow { position: relative; display: flex; gap: 1.6rem; }
+.mini-flow::before { content: ''; position: absolute; left: 2rem; right: 2rem; top: 50%; border-top: 2px dashed rgb(29 59 54 / 0.25); }
+.mini-node { position: relative; display: grid; gap: 0.45rem; width: 5.6rem; padding: 0.6rem; border-radius: 4px 12px 12px 12px; background: #fff; box-shadow: 0 10px 24px -14px rgb(29 59 54 / 0.6); animation: float 4s ease-in-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+.mini-swatch { width: 12px; height: 7px; border-radius: 50%; background: #d0782f; transform: rotate(-25deg); }
+.mini-node:nth-child(2) .mini-swatch { background: #b5483a; }
+.mini-node:nth-child(3) .mini-swatch { background: #d9a93a; }
+.mini-line { height: 6px; width: 80%; border-radius: 3px; background: #e3e0d6; }
+.mini-bar { position: relative; height: 6px; border-radius: 3px; background: #ecebe4; }
+.mini-bar::after { content: ''; position: absolute; left: 72%; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.mini-bar b { display: block; height: 100%; width: 84%; border-radius: 3px; background: var(--moss); }
+.mini-node:nth-child(2) .mini-bar b { width: 78%; }
+.mini-node:nth-child(3) .mini-bar b { width: 90%; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* Feature 2 art: a fanned deck of Wrapped cards that spreads on hover. */
+.mini-deck { position: relative; width: 9rem; height: 7.5rem; }
+.mini-deck > i, .mini-card { position: absolute; inset: 0; border-radius: 16px; box-shadow: 0 14px 30px -18px rgb(29 59 54 / 0.7); transition: transform 0.4s cubic-bezier(.2,.7,.2,1); }
+.mini-deck > i:nth-child(1) { background: #e5efe6; transform: rotate(-11deg) translateX(-14px); }
+.mini-deck > i:nth-child(2) { background: #fbe3d4; transform: rotate(7deg) translateX(12px); }
+.mini-card { display: grid; align-content: center; padding: 0.9rem; background: #fff; }
+.mini-card small { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.mini-card b { font-size: 1.7rem; font-weight: 800; font-stretch: 72%; color: #8a6a12; line-height: 1; }
+.feature-wrapped:hover .mini-deck > i:nth-child(1) { transform: rotate(-16deg) translateX(-26px); }
+.feature-wrapped:hover .mini-deck > i:nth-child(2) { transform: rotate(12deg) translateX(24px); }
+
+/* Problem and How it works. */
+.home-section { padding: 4.5rem 0; border-top: 1px solid rgb(29 59 54 / 0.08); scroll-margin-top: 3rem; }
+.eyebrow { font-size: var(--step--1); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--moss); }
+.home-section h2 { margin: 0.6rem 0 2rem; max-width: 22ch; font-size: clamp(2rem, 4vw, 3rem); font-weight: 780; font-stretch: 80%; line-height: 1; letter-spacing: -0.02em; }
+.problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.problems li { display: grid; align-content: start; gap: 0.5rem; padding: 1.4rem; border-radius: 20px; background: #fff; border: 1.5px solid rgb(29 59 54 / 0.08); }
+.problems strong { font-size: 3rem; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--ember); }
+.problems span { color: var(--ink-soft); }
+.how { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.how li { display: grid; align-content: start; gap: 0.4rem; padding-top: 1rem; border-top: 3px solid var(--moss); }
+.how li:nth-child(3) { border-top-color: var(--lake); }
+.how-n { font-size: var(--step--1); font-weight: 700; color: var(--ink-soft); }
+.how b { font-size: var(--step-1); }
+.how span:last-child { color: var(--ink-soft); font-size: var(--step--1); }
+.home-foot { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; border-top: 1px solid rgb(29 59 54 / 0.08); font-size: var(--step--1); color: var(--ink-soft); }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .mini-node { animation: none; }
+}
+@media (max-width: 860px) {
+  .home-bar nav { display: none; }
+  .home-bar .primary { margin-left: auto; }
+  .features, .problems { grid-template-columns: 1fr; }
+  .how { grid-template-columns: 1fr 1fr; }
+}

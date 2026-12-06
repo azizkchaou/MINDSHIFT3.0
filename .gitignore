@@ -1,0 +1,23 @@
+# Full dataset (75 MB): download it separately, see AGENTS.md
+master_environmental_dataset.csv
+*.crdownload
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Users' chat exports (private, never commit)
+exports/
+
+# Plan execution scratch
+.superpowers/

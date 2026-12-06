@@ -1,0 +1,129 @@
+{
+  "_note": "FAKE data shaped like the API contract (see AGENTS.md). Numbers are placeholders until the engine is connected.",
+  "clarify": {
+    "questions": [
+      {
+        "id": "purpose",
+        "text": "Is the quiz for a graded exam or for revision?",
+        "options": ["Graded exam", "Revision"]
+      },
+      {
+        "id": "length",
+        "text": "How long should the summary be?",
+        "options": ["A few bullet points", "One page", "Detailed"]
+      },
+      {
+        "id": "priority",
+        "text": "What should we save first?",
+        "options": ["Energy", "CO2", "Water"]
+      }
+    ],
+    "agent_log": [
+      { "who": "Agent", "text": "Reading your request: a teacher wants a course summary and a quiz." },
+      { "who": "Agent", "text": "Asking 3 questions to set the quality each step needs." }
+    ],
+    "agent_footprint": { "energy_wh": 0.8, "co2_g": 0.19, "water_ml": 1.1 }
+  },
+  "plan": {
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Summarise the course",
+        "why": "Condense the lecture notes into key points students must know.",
+        "after": [],
+        "labels": { "task_type": "long_documents", "output_length": "short", "need_level": "standard", "input_size": "large" },
+        "say_less_prompt": "Summarise this course in 8 bullet points. No introduction, no conclusion.",
+        "model": "Gemini 2.5 Flash",
+        "company": "Google",
+        "score": 62,
+        "threshold": 55,
+        "meets_need": true,
+        "impact": {
+          "energy_wh": { "mean": 1.2, "std": 0.3 },
+          "co2_g": { "mean": 0.28, "std": 0.07 },
+          "water_ml": { "mean": 1.7, "std": 0.4 },
+          "latency_s": 9.5
+        },
+        "alternatives": [
+          { "model": "GPT-5 mini (medium)", "score": 66, "energy_wh": 2.9, "co2_g": 1.0, "water_ml": 9.8 },
+          { "model": "Claude 4.5 Haiku", "score": 58, "energy_wh": 1.9, "co2_g": 0.72, "water_ml": 6.4 }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Write the exam quiz",
+        "why": "Ten questions with answers, graded exam level.",
+        "after": ["s1"],
+        "labels": { "task_type": "instructions", "output_length": "medium", "need_level": "high", "input_size": "small" },
+        "say_less_prompt": "Write 10 multiple-choice questions with the correct answer marked. No explanations.",
+        "model": "GPT-5 (medium)",
+        "company": "OpenAI",
+        "score": 71,
+        "threshold": 68,
+        "meets_need": true,
+        "impact": {
+          "energy_wh": { "mean": 11.2, "std": 2.1 },
+          "co2_g": { "mean": 3.9, "std": 0.7 },
+          "water_ml": { "mean": 38.0, "std": 7.0 },
+          "latency_s": 42.0
+        },
+        "alternatives": [
+          { "model": "GPT-5 (high)", "score": 73, "energy_wh": 21.7, "co2_g": 7.6, "water_ml": 73.0 },
+          { "model": "Claude 4.5 Sonnet", "score": 64, "energy_wh": 8.4, "co2_g": 3.2, "water_ml": 27.0 }
+        ]
+      },
+      {
+        "id": "s3",
+        "title": "Correct student answers",
+        "why": "Check each answer against the key.",
+        "after": ["s2"],
+        "labels": { "task_type": "general", "output_length": "short", "need_level": "basic", "input_size": "small" },
+        "say_less_prompt": "For each answer reply only 'correct' or 'wrong' and the right option.",
+        "model": "GPT-5 mini (medium)",
+        "company": "OpenAI",
+        "score": 39,
+        "threshold": 30,
+        "meets_need": true,
+        "impact": {
+          "energy_wh": { "mean": 1.0, "std": 0.2 },
+          "co2_g": { "mean": 0.35, "std": 0.07 },
+          "water_ml": { "mean": 3.4, "std": 0.7 },
+          "latency_s": 15.0
+        },
+        "alternatives": [
+          { "model": "Llama 3.1 8B", "score": 31, "energy_wh": 0.11, "co2_g": 0.04, "water_ml": 0.4 },
+          { "model": "GPT-5 (low)", "score": 39, "energy_wh": 5.0, "co2_g": 1.75, "water_ml": 17.0 }
+        ]
+      }
+    ],
+    "baseline": {
+      "label": "Every step on GPT-5 (high), Long answers",
+      "energy_wh": { "mean": 65.0, "std": 9.0 },
+      "co2_g": { "mean": 22.8, "std": 3.2 },
+      "water_ml": { "mean": 219.0, "std": 31.0 }
+    },
+    "totals": {
+      "energy_wh": { "mean": 13.4, "std": 2.1 },
+      "co2_g": { "mean": 4.53, "std": 0.71 },
+      "water_ml": { "mean": 43.1, "std": 7.0 },
+      "latency_s": 66.5
+    },
+    "agent_log": [
+      { "who": "Agent", "text": "Exam quiz → need level 'high' (within 5 points of the best model)." },
+      { "who": "Engine", "text": "Quiz: GPT-5 (medium) meets 'high' at 11.2 Wh vs 21.7 Wh for GPT-5 (high)." },
+      { "who": "Engine", "text": "Correction: basic need → GPT-5 mini (medium), 1.0 Wh." }
+    ],
+    "agent_footprint": { "energy_wh": 1.6, "co2_g": 0.37, "water_ml": 2.2 }
+  },
+  "models": [
+    "Gemini 2.5 Flash",
+    "GPT-5 (minimal)",
+    "GPT-5 (low)",
+    "GPT-5 (medium)",
+    "GPT-5 (high)",
+    "GPT-5 mini (medium)",
+    "Claude 4.5 Haiku",
+    "Claude 4.5 Sonnet",
+    "Llama 3.1 8B"
+  ]
+}

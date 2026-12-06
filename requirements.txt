@@ -1,0 +1,13 @@
+# Data
+pandas>=2.0
+numpy>=1.24
+# API and agents
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+google-genai>=1.0
+python-dotenv>=1.0
+python-multipart>=0.0.9
+httpx>=0.27
+# Tests
+pytest>=7.0
